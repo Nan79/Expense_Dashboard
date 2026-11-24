@@ -499,12 +499,19 @@ var IV={tx:[],px:[],ids:{},loaded:false,loading:false,err:'',flt:'all',edit:0,ar
 function todayS(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function ivDate(s){s=String(s==null?'':s).trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);if(m){var y=+m[3];if(y>2400)y-=543;return y+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}return''}
 function dL(d){if(!d)return'–';var p=d.split('-');return +p[2]+' '+THM[+p[1]-1]+' '+String((+p[0]+543)%100)}
-function ivLoad(){if(!ready()){IV.err='noconn';ivRender();return Promise.resolve()}
- IV.loading=true;IV.err='';ivRender();
+function ivDemo(){if(!IV.demo){var P=function(n){return('0'+n).slice(-2)},dm=function(k,day){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(day)},id=1,
+  A=function(k,day,t,n,side,px,u,fee,note){var amt=t==='ทอง'?Math.round(px*u):Math.round(px*u*100)/100;return{row:id,id:id++,d:dm(k,day),t:t,n:n,side:side,amt:amt,px:px,u:u,fee:fee,note:note||''}};
+ IV.tx=[A(6,5,'ทอง',GB,'ซื้อ',36000,0.5,0,'ออมทองรอบแรก'),A(5,3,'หุ้น','PTT','ซื้อ',33.5,300,15),A(4,12,'ทอง',GB,'ซื้อ',38200,0.5,0),A(4,18,'หุ้น','AOT','ซื้อ',62,100,10),
+  A(3,15,'ทอง',GB,'ขาย',39500,0.25,0,'ขายบางส่วน'),A(2,10,'หุ้น','PTT','ซื้อ',31,200,10,'ซื้อเพิ่มตอนราคาลง'),A(2,20,'ทอง',GB,'ซื้อ',40100,1,0),
+  A(1,8,'ทอง',GO,'ซื้อ',40500,0.25,500,'ค่ากำเหน็จ'),A(1,22,'หุ้น','AOT','ขาย',66,40,5,'ทำกำไรบางส่วน'),A(0,3,'หุ้น','CPALL','ซื้อ',58,200,17)];
+ var t=todayS();IV.px=[{n:GB,p:41500,b:41400,d:t},{n:GO,p:42000,b:41000,d:t},{n:'PTT',p:35,b:null,d:t},{n:'AOT',p:64,b:null,d:t},{n:'CPALL',p:56,b:null,d:t}];IV.demo=true}
+ IV.loaded=true;IV.loading=false;IV.err='';ivRender()}
+function ivLoad(){if(!ready()){ivDemo();return Promise.resolve()}
+ IV.demo=false;IV.loading=true;IV.err='';ivRender();
  return api('invRead').then(function(r){IV.tx=(r.tx||[]).map(function(x){return{row:x.id,id:x.id,d:ivDate(x.d),t:x.t,n:x.n,side:x.side==='ขาย'?'ขาย':'ซื้อ',amt:Number(x.amt)||0,px:Number(x.px)||null,u:Number(x.u)||null,fee:Number(x.fee)||0,note:x.note||''}});
-  IV.px=(r.px||[]).map(function(q){return{n:q.n,p:Number(q.p)||null,b:Number(q.b)||null,d:ivDate(q.d)}});IV.loaded=true;IV.loading=false;ivRender()}).catch(function(e){IV.loading=false;IV.err=(e&&e.code)||'x';IV.msg=(e&&e.message)||'';ivRender()})}
+  IV.px=(r.px||[]).map(function(q){return{n:q.n,p:Number(q.p)||null,b:Number(q.b)||null,d:ivDate(q.d)}});if(r.gold){IV.px=IV.px.filter(function(q){return q.n!==GB});IV.px.push({n:GB,p:Number(r.gold.sell)||null,b:Number(r.gold.buy)||null,d:ivDate(r.gold.d)||todayS()})}IV.loaded=true;IV.loading=false;ivRender()}).catch(function(e){IV.loading=false;IV.err=(e&&e.code)||'x';IV.msg=(e&&e.message)||'';ivRender()})}
 function ivEnter(){if(!IV.loading)ivLoad()}
-function ivPersist(){enq(function(){return api('invSave',{items:IV.tx.map(function(x){return{id:x.id,d:x.d,t:x.t,n:x.n,side:x.side,amt:x.amt,px:x.px,u:x.u,fee:x.fee,note:x.note}})})})}
+function ivPersist(){if(IV.demo)return;enq(function(){return api('invSave',{items:IV.tx.map(function(x){return{id:x.id,d:x.d,t:x.t,n:x.n,side:x.side,amt:x.amt,px:x.px,u:x.u,fee:x.fee,note:x.note}})})})}
 function pxOf(n){return IV.px.filter(function(q){return q.n===n})[0]||null}
 function ivCalc(){var it={},mm={},real=0,cm=todayS().slice(0,7),buyM=0,cntM=0;
  IV.tx.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.row-b.row}).forEach(function(x){var k=x.t+'|'+x.n,h=it[k]||(it[k]={t:x.t,n:x.n,u:0,cost:0,unk:0,warn:false});
@@ -520,7 +527,7 @@ function ivBars(mm){var ks=Object.keys(mm).sort().slice(-12);if(!ks.length)retur
  ks.forEach(function(k,i){var cx=pl+gw*i+gw/2,yb=pt+ih,p=k.split('-');[['ทอง','var(--fix)'],['หุ้น','var(--sav)']].forEach(function(q){var v=mm[k][q[0]],h=ih*v/mx;if(!v)return;yb-=h;o+='<rect x="'+(cx-bw/2)+'" y="'+yb+'" width="'+bw+'" height="'+Math.max(h-1,1)+'" rx="2" fill="'+q[1]+'"><title>'+q[0]+' · '+THM[+p[1]-1]+' '+((+p[0]+543)%100)+' · '+f0(v)+'</title></rect>'});
   var t=mm[k]['ทอง']+mm[k]['หุ้น'];o+='<text x="'+cx+'" y="'+(yb-4)+'" text-anchor="middle" font-size="10" fill="var(--text)">'+fm(t)+'</text><text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+THM[+p[1]-1]+' '+((+p[0]+543)%100)+'</text>'});
  return o+'</svg>'}
-function ivPxSave(name,sell,buy){var q=pxOf(name);if(q){q.p=sell;q.b=buy;q.d=todayS()}else IV.px.push({n:name,p:sell,b:buy,d:todayS()});ivRender();return enq(function(){return api('pxSave',{name:name,sell:sell,buy:buy})})}
+function ivPxSave(name,sell,buy){var q=pxOf(name);if(q){q.p=sell;q.b=buy;q.d=todayS()}else IV.px.push({n:name,p:sell,b:buy,d:todayS()});ivRender();if(IV.demo)return Promise.resolve();return enq(function(){return api('pxSave',{name:name,sell:sell,buy:buy})})}
 function ivRender(){var box=document.getElementById('inv');if(!box)return;
  if(IV.loading&&!IV.loaded){box.innerHTML='<div class="card"><div class="empty">กำลังโหลดข้อมูลการลงทุนจาก Google Sheet…</div></div>';return}
  if(IV.err){var t=IV.err==='noconn'?'ยังไม่ได้เชื่อม Google Sheet ไปที่แท็บ “ตั้งค่า” เพื่อใส่ Web App URL และ Token':IV.err==='bad_action'?'Apps Script ยังเป็นเวอร์ชันเก่า (ไม่รองรับการลงทุน) วางโค้ด Code.gs ใหม่แล้ว Deploy แบบ New version':'โหลดข้อมูลไม่สำเร็จ'+(IV.err==='x'?'':' ('+IV.err+')')+(IV.msg?': '+esc(String(IV.msg).slice(0,140)):'')+' · ลองใหม่อีกครั้ง หรือตรวจการตั้งค่าในแท็บ “ตั้งค่า”';
@@ -530,11 +537,10 @@ function ivRender(){var box=document.getElementById('inv');if(!box)return;
  var gH=c.rows.filter(function(h){return h.t==='ทอง'}),gU=gH.reduce(function(a,h){return a+h.u},0),gMv=gH.reduce(function(a,h){return a+(h.mv||0)},0),gCost=gH.reduce(function(a,h){return a+h.cost},0);
  function pb(l,q){return'<div class="gp"><div class="gl">'+l+'</div><div class="gv">ขายออก ฿'+(q&&q.p?f(q.p):'–')+'</div><div class="gs">รับซื้อ '+(q&&q.b?'฿'+f(q.b):'ยังไม่ได้กรอก')+'</div></div>'}
  var h='<div class="card gold"><div class="ch"><h2>🪙 ราคาทองคำวันนี้</h2><small>ราคาที่บันทึกไว้ · อัปเดตล่าสุด '+dL((bar&&bar.d)||(orn&&orn.d)||'')+(stale===null?'':(stale>0?' · <b class="dn">ราคาเก่า '+stale+' วัน</b>':' · วันนี้'))+'</small></div>'
- +'<div class="gwrap">'+pb('ทองคำแท่ง 96.5% (บาทละ)',bar)+pb('ทองรูปพรรณ 96.5% (บาทละ)',orn)
+ +'<div class="gwrap">'+pb('ทองคำแท่ง 96.5% (บาทละ)',bar)+'<div class="gp"><div class="gl">ทองคำแท่ง 96.5% รับซื้อ (บาทละ)</div><div class="gv">รับซื้อ ฿'+(bar&&bar.b?f(bar.b):'–')+'</div><div class="gs">'+(bar&&bar.b&&bar.p?'ส่วนต่างจากราคาขายออก ฿'+f(bar.p-bar.b):'ยังไม่ได้กรอกราคารับซื้อ')+'</div></div>'
  +'<div class="gp"><div class="gl">ทองที่ถืออยู่</div><div class="gv">'+(gU?f(Math.round(gU*10000)/10000)+' บาททอง':'–')+'</div><div class="gs">'+(gU?'มูลค่า ฿'+f0(gMv)+' · ต้นทุน ฿'+f0(gCost):'ยังไม่มีรายการลงทุนทอง')+'</div></div></div>'
- +'<div class="cfgb"><button class="pen on" id="ivpxb">แก้ไขราคาทอง</button></div>'
- +'<div class="note">ราคามาจากแท็บ “ราคาล่าสุด” ในชีต กรอกราคาล่าสุดเองด้วยปุ่ม “แก้ไขราคาทอง” (ไม่ดึงราคาจากเว็บภายนอก) · มูลค่าทองคิดจากราคารับซื้อ ถ้าไม่ได้กรอกจะใช้ราคาขายออกแทน</div>'
- +'<div class="cfgb" id="ivpxf" hidden><label class="fl">แท่ง ขายออก<input id="px-bs" type="number" step="any" value="'+(bar&&bar.p||'')+'"></label><label class="fl">แท่ง รับซื้อ<input id="px-bb" type="number" step="any" value="'+(bar&&bar.b||'')+'"></label><label class="fl">รูปพรรณ ขายออก<input id="px-os" type="number" step="any" value="'+(orn&&orn.p||'')+'"></label><label class="fl">รูปพรรณ รับซื้อ<input id="px-ob" type="number" step="any" value="'+(orn&&orn.b||'')+'"></label><button class="pen on" id="ivpxs">บันทึกราคา</button></div></div>';
+ +'<div class="note">'+(IV.demo?'ข้อมูลตัวอย่าง · เมื่อเชื่อมชีตแล้ว ':'')+'ราคาทองคำแท่งดึงจากชีต “แผนงบการเงิน” แท็บ “ราคาทอง” (ขายออก = เซลล์ B2, รับซื้อ = เซลล์ A2) · มูลค่าทองคิดจากราคารับซื้อ ถ้าไม่มีจะใช้ราคาขายออกแทน</div>'
+ +'</div>';
  var plC=c.pl>=0?'var(--good)':'var(--bad)',ret=c.tcu?c.pl/c.tcu*100:null;
  var K=[['ต้นทุนรวมที่ถืออยู่','฿'+f0(c.tc),'<span class="chip">'+c.rows.length+' รายการ</span>','ทอง + หุ้น','--sav'],
  ['มูลค่าตลาดปัจจุบัน','฿'+f0(c.mv),'<span class="chip">ตามราคาล่าสุด</span>',c.mv?'เฉพาะรายการที่มีราคาและจำนวนหน่วย':'ยังไม่มีราคา/จำนวนหน่วย','--rem'],
@@ -552,7 +558,7 @@ function ivRender(){var box=document.getElementById('inv');if(!box)return;
  h+='<div class="card" style="margin-top:14px"><div class="ch"><h2>บันทึกการลงทุน</h2><div class="wn">'+[['all','ทั้งหมด'],['ทอง','ทอง'],['หุ้น','หุ้น']].map(function(f){return'<button class="pen'+(IV.flt===f[0]?' on':'')+'" data-flt="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div></div><div class="scroll"><table class="it iv"><thead><tr><th>วันที่</th><th>ประเภท</th><th>รายการ</th><th>ฝั่ง</th><th>จำนวนเงิน</th><th>ราคา/หน่วย</th><th>หน่วย</th><th>ค่าธรรมเนียม</th><th>หมายเหตุ</th><th></th></tr></thead><tbody>'
  +(L.length?L.map(function(x){return'<tr><td>'+dL(x.d)+'</td><td><span class="tg '+(x.t==='ทอง'?'g':'s')+'">'+esc(x.t)+'</span></td><td>'+esc(x.n)+'</td><td style="color:'+(x.side==='ซื้อ'?'var(--good)':'var(--bad)')+'">'+x.side+'</td><td>'+f(x.amt)+'</td><td>'+(x.px?f(x.px):'–')+'</td><td>'+(x.u?f(x.u):'–')+'</td><td>'+(x.fee?f(x.fee):'–')+'</td><td>'+esc(x.note)+'</td><td class="ac"><button class="del" data-ive="'+x.row+'" title="แก้ไข" aria-label="แก้ไข">✎</button><button class="del'+(IV.arm===x.row?' arm':'')+'" data-ivd="'+x.row+'" title="ลบ" aria-label="ลบ">'+(IV.arm===x.row?'ยืนยันลบ?':TRASH)+'</button></td></tr>'}).join(''):'<tr><td colspan="10" class="empty">ยังไม่มีรายการ</td></tr>')
  +(L.length?'<tr class="tt"><td colspan="4">รวม (ซื้อ / ขาย)</td><td colspan="6" style="text-align:left">ซื้อ ฿'+f0(sb)+' · ขาย ฿'+f0(ss)+'</td></tr>':'')+'</tbody></table></div><div class="note">ข้อมูลทั้งหมดเก็บในแท็บ “การลงทุน” ของ Google Sheet</div></div>';
- box.innerHTML=h}
+ box.innerHTML=(IV.demo?'<div class="card" style="margin-bottom:14px;border-color:var(--fix)"><b>ข้อมูลตัวอย่าง (Demo)</b><div class="note" style="margin-top:2px">ยังไม่ได้เชื่อม Google Sheet จึงแสดงข้อมูลสมมติ แก้ไขหรือเพิ่มรายการได้เพื่อลองใช้งาน แต่จะไม่ถูกบันทึกและหายเมื่อรีเฟรช</div></div>':'')+h}
 function ivOpen(row){IV.edit=row||0;var x=row?IV.tx.filter(function(q){return q.row===row})[0]:null,g=function(i){return document.getElementById(i)};
  g('ivft').textContent=x?'แก้ไขรายการลงทุน':'บันทึกการลงทุน';g('iv-d').value=x?x.d:todayS();g('iv-t').value=x?x.t:'ทอง';g('iv-n').value=x?x.n:GB;g('iv-s').value=x?x.side:'ซื้อ';g('iv-a').value=x?x.amt:'';g('iv-p').value=x&&x.px?x.px:'';g('iv-u').value=x&&x.u?x.u:'';g('iv-f').value=x&&x.fee?x.fee:'';g('iv-o').value=x?x.note:'';
  ivType();g('iv-err').textContent='';g('ivform').hidden=false;g('iv-a').focus()}
@@ -574,7 +580,7 @@ document.getElementById('iv-t').onchange=function(){var t=this.value;document.ge
 document.getElementById('pg-inv').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
  if(b.id==='ivretry')ivLoad();
  else if(b.id==='ivpxb'){var f=document.getElementById('ivpxf');f.hidden=!f.hidden}
- else if(b.id==='ivpxs'){var v=function(i){var x=parseFloat(document.getElementById(i).value);return x>0?x:null};ivPxSave(GB,v('px-bs'),v('px-bb'));ivPxSave(GO,v('px-os'),v('px-ob'))}
+ else if(b.id==='ivpxs'){var v=function(i){var x=parseFloat(document.getElementById(i).value);return x>0?x:null};ivPxSave(GB,v('px-bs'),v('px-bb'))}
  else if(d.flt){IV.flt=d.flt;ivRender()}
  else if(d.ive){ivOpen(+d.ive)}
  else if(d.ivd){var r=+d.ivd;if(IV.arm!==r){IV.arm=r;ivRender();setTimeout(function(){if(IV.arm===r){IV.arm=0;ivRender()}},3500);return}IV.arm=0;IV.tx=IV.tx.filter(function(x){return x.row!==r});ivPersist();ivRender()}});
