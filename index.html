@@ -162,6 +162,15 @@ thead th:nth-child(2),tbody td:nth-child(2){border-right:2px solid var(--muted)}
 .bg{display:flex;gap:3px}.bg i{width:9px;height:9px;border-radius:3px;background:var(--head);border:1px solid var(--line)}.bg i.on{background:var(--good);border-color:var(--good)}.bg i.fu{opacity:.45}
 @media(max-width:640px){.bli{grid-template-columns:auto minmax(0,1fr) auto}.bli .bg{display:none}}
 .bdemo{margin-bottom:14px;border-color:var(--fix);display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bdemo div{flex:1;min-width:220px;font-size:.84rem}
+.otn{color:var(--sav);font-size:.7rem;font-weight:400}
+.otg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.otw{font-size:.74rem;color:var(--muted);text-align:center;font-weight:600;padding:2px 0}
+.otd{border:1px solid var(--line);border-radius:10px;padding:6px;min-height:84px;display:flex;flex-direction:column;gap:4px;background:var(--card);cursor:pointer;user-select:none}
+.otd.on{background:color-mix(in srgb,var(--good) 14%,var(--card));border-color:var(--good)}.otd.sat:not(.on){border-style:dashed}.otd.off{opacity:.4;cursor:default}.otd.td{box-shadow:0 0 0 2px var(--sav)}.otd.emp{border:none;background:none;cursor:default}
+.otd .n{font-size:.8rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}.otd .n small{font-weight:400;color:var(--muted);font-size:.66rem}
+.otd input{width:100%;min-width:0;padding:3px 4px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.78rem;text-align:center}
+.otd .t{font-size:.68rem;color:var(--muted);text-align:center}
+.oth{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:.82rem;padding:4px 0}.oth i{display:block;height:10px;border-radius:5px;background:var(--sav)}.oth b{text-align:right}.oth b small{display:block;color:var(--muted);font-weight:400;font-size:.7rem}.otx{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:.82rem}.otx span{color:var(--muted)}.otx b{color:var(--text)}
+@media(max-width:640px){.otd{min-height:62px;padding:4px}.otd .t{display:none}.otd input{font-size:.7rem;padding:2px}}
 </style>
 </head>
 <body>
@@ -172,6 +181,7 @@ thead th:nth-child(2),tbody td:nth-child(2){border-right:2px solid var(--muted)}
 <button class="nv" data-pg="inst"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg> ตารางการผ่อน</button>
 <button class="nv" data-pg="inv"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg> การลงทุน</button>
 <button class="nv" data-pg="bl"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg> Bucket List</button>
+<button class="nv" data-pg="ot"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> OT Tracking</button>
 <button class="nv" data-pg="set"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg> ตั้งค่า</button>
 <div class="sfoot"><span class="sd" id="sdot"></span><span id="sstat">ตรวจสอบการเชื่อมต่อ…</span></div></aside>
 <main class="wrap">
@@ -227,6 +237,11 @@ thead th:nth-child(2),tbody td:nth-child(2){border-right:2px solid var(--muted)}
 <div class="cfgb"><button id="bl-save" class="pen on">บันทึก</button><button id="bl-cancel" class="pen">ยกเลิก</button></div></div>
 <div id="bl"></div>
 </section>
+<section id="pg-ot" hidden>
+<header><div><h1>OT Tracking</h1><div class="sub">บันทึกวันที่ทำ OT ในแต่ละเดือน · วันธรรมดา (จ.–ศ.) วันละ 2 ชั่วโมง · วันเสาร์เต็มวัน · อาทิตย์ไม่มี OT</div></div>
+<div class="ia" id="ot-nav"></div></header>
+<div id="ot"></div>
+</section>
 <section id="pg-set" hidden>
 <header><div><h1>ตั้งค่า</h1><div class="sub">การเชื่อมต่อกับ Google Sheet ผ่าน Apps Script Web App</div></div></header>
 <div class="card" style="max-width:720px"><h2>การเชื่อมต่อ Google Sheet</h2>
@@ -248,7 +263,8 @@ var G=[
 {k:'var',n:'รายจ่ายผันแปร',r:[['ภาษี',2000,,182.28],['บัตรเครดิต','h'],['First Choice',,3908.22,161,'i'],['KTC',,,,'i'],['First Choice ค่าเน็ตโทรศัพท์',1200,987.26,987.26],['KTC ค่าเดินทาง (น้ำมัน + ทางด่วน)',3500,3000,3000],['ค่าอาหาร',7000,7000,10843],['First Choice ค่าใช้จ่ายเมื่อกลับบ้าน (ตั๋วเครื่องบิน)',8000,5929.01,7519.26],['ค่าอื่นๆ',,8000]]}
 ];
 var CL={inc:'--inc',sav:'--sav',fix:'--fix',var:'--var',rem:'--rem'};
-function val(r,i){return typeof r[i+1]==='number'?r[i+1]:null}
+function isOtRow(r){return String(r[0]).trim().toLowerCase()==='overtime working'}
+function val(r,i){if(i>0&&isOtRow(r)){var o=otFor(i);if(o!==null)return o}return typeof r[i+1]==='number'?r[i+1]:null}
 function tot(g,i){var s=0,any=false;g.r.forEach(function(r){var v=val(r,i);if(v!==null){s+=v;any=true}});return any?s:null}
 function T(i){var a=G.map(function(g){return tot(g,i)});if(a[0]===null)return null;return{inc:a[0],sav:a[1]||0,fix:a[2]||0,var:a[3]||0,rem:a[0]-(a[1]||0)-(a[2]||0)-(a[3]||0)}}
 function f(n){return n===null||n===undefined?'–':n.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})}
@@ -300,7 +316,7 @@ function drawOv(){
  var cd=KK.map(function(k){return{n:KN[k],k:k,d:t[k]-P[k],tip:'แผน '+f0(P[k])+' → '+f0(t[k])}});
  h+='<div class="og c11"><div class="card"><div class="ch"><h2>สัดส่วนการใช้รายรับ</h2><small>เทียบแผนทุกเดือน</small></div>'+stackChart(cats,rows)+lg2+'</div>'
  +'<div class="card"><div class="ch"><h2>ผลต่างจากแผนตามหมวด</h2><small>'+(isP?'เลือกเดือนเพื่อเทียบ':M[cur]+' − แผน')+'</small></div>'+(isP?'<div class="empty">เลือกเดือนด้านบนเพื่อดูว่าหมวดไหนสูงหรือต่ำกว่าแผน</div>':dvRows(cd)+'<div class="lg"><span style="--c:var(--good)"><i></i>ดีกว่าแผน</span><span style="--c:var(--bad)"><i></i>แย่กว่าแผน</span></div>')+'</div></div>';
- var it=[];G.forEach(function(g){g.r.forEach(function(r){if(r.h)return;var p=r[1],a=r[cur+1];if(isP||(p===null&&a===null))return;it.push({n:r[0].trim(),k:g.k,d:(a||0)-(p||0),tip:'แผน '+f0(p||0)+' → จริง '+f0(a||0)})})});
+ var it=[];G.forEach(function(g){g.r.forEach(function(r){if(r.h)return;var p=r[1],a=val(r,cur);if(isP||(p===null&&a===null))return;it.push({n:r[0].trim(),k:g.k,d:(a||0)-(p||0),tip:'แผน '+f0(p||0)+' → จริง '+f0(a||0)})})});
  it.sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d)});it=it.filter(function(x){return Math.abs(x.d)>=1}).slice(0,7);
  var sr=t.inc?t.sav/t.inc*100:0,psr=P.inc?P.sav/P.inc*100:0,ins=[],dr=t.rem-P.rem;
  if(!isP)ins.push([goodK('rem',dr)?'ok':'warn','เงินคงเหลือ '+M[cur]+' ฿'+f0(t.rem)+(Math.abs(dr)<.5?' ตรงตามแผน':(dr>0?' สูงกว่าแผน ฿':' ต่ำกว่าแผน ฿')+f0(Math.abs(dr)))]);
@@ -336,7 +352,7 @@ function table(){
   g.r.forEach(function(r){
    if(r.x||(editMode&&!r.h)){h+=xrow(r,gi);return}
    if(r.h){h+='<tr class="h"><td>'+r[0]+'</td>'+M.map(function(_,i){return'<td'+(i===cur?' class="hl"':'')+'></td>'}).join('')+'</tr>';return}
-   h+='<tr class="'+(r.ind?'i':'')+'"><td>'+r[0]+(delMode[gi]?delBtn(gi,G[gi].r.indexOf(r)):'')+'</td>'+cells(function(i){return val(r,i)})+'</tr>'});
+   h+='<tr class="'+(r.ind?'i':'')+'"><td>'+r[0]+(isOtRow(r)&&otAny()?' <small class="otn" title="เดือนที่มีบันทึกจริงใน OT Tracking ใช้ยอดจากแท็บ OT Tracking แทนค่าในชีต">· จาก OT Tracking</small>':'')+(delMode[gi]?delBtn(gi,G[gi].r.indexOf(r)):'')+'</td>'+cells(function(i){return val(r,i)})+'</tr>'});
   h+='<tr class="sub"><td>รวม'+g.n+'</td>'+cells(function(i){return tot(g,i)})+'</tr>'});
  h+='<tr class="tot"><td>เงินคงเหลือ</td>'+cells(function(i){var t=T(i);return t?t.rem:null})+'</tr></tbody>';
  document.getElementById('tbl').innerHTML=h;
@@ -408,7 +424,7 @@ function handleErr(e){var c=e&&e.code,m=(e&&e.message)||'';
  setSync('err',(t||'เกิดข้อผิดพลาด ('+(c||'unknown')+')')+(SHEET?'':' · แสดงข้อมูลสำรองในเบราว์เซอร์'))}
 function pull(quiet,keep){if(!ready())return Promise.resolve();if(!quiet)setSync('busy','กำลังดึงข้อมูลจาก Google Sheet…');
  return api('read').then(function(res){if(!Array.isArray(res.values))throw{code:'bad_shape',message:'อ่านข้อมูลจากชีตไม่ได้'};
-  var o=parse(res.values);G=o.g;WD=o.wd;SHEET=true;if(!PULLED){PSIG=null;PULLED=true}autoCur();draw();if(!pend)instPull();if(!keep)setSync('ok','เชื่อมต่อ Google Sheet แล้ว · อัปเดตล่าสุด '+hhmm());return true}).catch(function(e){handleErr(e);return false})}
+  var o=parse(res.values);G=o.g;WD=o.wd;SHEET=true;if(!PULLED){PSIG=null;PULLED=true}autoCur();draw();if(!pend)instPull();if(!pend&&typeof otLoad==='function'&&!OT.loading)otLoad();if(!keep)setSync('ok','เชื่อมต่อ Google Sheet แล้ว · อัปเดตล่าสุด '+hhmm());return true}).catch(function(e){handleErr(e);return false})}
 function enq(fn,after){pend++;setSync('busy','กำลังบันทึกลง Google Sheet…');
  Q=Q.then(fn).then(function(){pend--;return after?after():null}).then(function(){if(!pend)setSync('ok','บันทึกลง Google Sheet แล้ว · '+hhmm())},function(e){pend--;handleErr(e);return pull(true,true)});return Q}
 function sheetSet(a1,val){enq(function(){return api('setCell',{a1:a1,value:val})})}
@@ -432,7 +448,7 @@ function mirror(k,m){var d=document.getElementById('sdot'),t=document.getElement
  if(d)d.className='sd '+k;
  if(t)t.textContent=({ok:'เชื่อมต่อ Google Sheet แล้ว',busy:'กำลังซิงค์…',err:'มีข้อผิดพลาดในการเชื่อมต่อ'})[k]||'ยังไม่ได้เชื่อมต่อ';
  if(c)c.className='sync '+k;if(cm)cm.textContent=m}
-function showPage(p){if(p==='set'&&typeof CFG!=='undefined'&&document.getElementById('cfgurl')){document.getElementById('cfgurl').value=CFG.url;document.getElementById('cfgtok').value=CFG.token}document.getElementById('pg-ov').hidden=p!=='ov';document.getElementById('pg-plan').hidden=p!=='plan';document.getElementById('pg-set').hidden=p!=='set';document.getElementById('pg-inst').hidden=p!=='inst';document.getElementById('pg-inv').hidden=p!=='inv';document.getElementById('pg-bl').hidden=p!=='bl';if(p==='inv')ivEnter();if(p==='bl')blEnter();
+function showPage(p){if(p==='set'&&typeof CFG!=='undefined'&&document.getElementById('cfgurl')){document.getElementById('cfgurl').value=CFG.url;document.getElementById('cfgtok').value=CFG.token}document.getElementById('pg-ov').hidden=p!=='ov';document.getElementById('pg-plan').hidden=p!=='plan';document.getElementById('pg-set').hidden=p!=='set';document.getElementById('pg-inst').hidden=p!=='inst';document.getElementById('pg-inv').hidden=p!=='inv';document.getElementById('pg-bl').hidden=p!=='bl';document.getElementById('pg-ot').hidden=p!=='ot';if(p==='inv')ivEnter();if(p==='bl')blEnter();if(p==='ot')otEnter();
  [].forEach.call(document.querySelectorAll('.nv'),function(b){b.className='nv'+(b.dataset.pg===p?' on':'')});window.scrollTo(0,0)}
 [].forEach.call(document.querySelectorAll('.nv'),function(b){b.onclick=function(){showPage(b.dataset.pg)}});
 var cr=document.getElementById('cfgrefresh');if(cr)cr.onclick=function(){if(!pend)pull(false)};
@@ -700,6 +716,73 @@ document.getElementById('pg-bl').addEventListener('click',function(e){var b=e.ta
  else return;
  blSave();blRender()});
 
+/* ---------- OT Tracking (เก็บในเบราว์เซอร์: days = {'ปปปป-ดด-วว': ชั่วโมง OT}) ---------- */
+var OT={y:0,m:0,cfg:{wd:2,sat:8,sal:61000,dv:30,hd:8,mw:1.5,ms:1},days:{},demo:false,ok:false},OTC={},TMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'],TWD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+function otKey(y,m,d){return y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2)}
+function otF(h){return String(Math.round(h*10)/10)}
+function otHrs(w){return w===6?OT.cfg.sat:OT.cfg.wd}
+function otInit(){if(OT.ok)return;OT.ok=true;var n=new Date(),o=null;OT.y=n.getFullYear();OT.m=n.getMonth();
+ try{o=JSON.parse(localStorage.getItem('fin-ot')||'null')}catch(e){}
+ if(o&&o.days){if(o.cfg)OT.cfg=Object.assign({},OT.cfg,o.cfg);OT.days=o.days;OT.demo=!!o.demo;return}
+ var k,y,m,d,w,dim,t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ for(k=2;k>=0;k--){y=new Date(n.getFullYear(),n.getMonth()-k,1);m=y.getMonth();y=y.getFullYear();dim=new Date(y,m+1,0).getDate();
+  for(d=1;d<=dim;d++){var dt=new Date(y,m,d);if(dt>t)break;w=dt.getDay();
+   if(w>=1&&w<=5&&(d*3+m)%5<4)OT.days[otKey(y,m,d)]=OT.cfg.wd;else if(w===6&&d%2)OT.days[otKey(y,m,d)]=OT.cfg.sat}}
+ OT.demo=true}
+function otSave(){OTC={};if(!OT.live){try{localStorage.setItem('fin-ot',JSON.stringify({cfg:OT.cfg,days:OT.days,demo:OT.demo}))}catch(e){}}if(typeof draw==='function')draw()}
+/* ----- เชื่อมชีตจริง: แท็บ "OT" (A=วันที่, B=ชั่วโมง, ... G:H=ตั้งค่า) ----- */
+function otApi(action,body){return enq(function(){return api(action,body).catch(function(e){OT.dirty=1;throw e})}).then(function(){if(OT.dirty){OT.dirty=0;otLoad()}})}
+function otLoad(){OT.loading=true;
+ return api('otRead').then(function(r){OT.days=r.days||{};var has=r.cfg&&Object.keys(r.cfg).length;if(has)OT.cfg=Object.assign({},OT.cfg,r.cfg);
+  OT.live=true;OT.demo=false;OT.loading=false;OTC={};if(!has)otApi('otCfg',{cfg:OT.cfg});otRender();if(typeof draw==='function')draw()})
+ .catch(function(e){OT.loading=false;handleErr(e)})}
+function otRate(){var c=OT.cfg;return c.sal/c.dv/c.hd}
+function otAmt(w,hr){return Math.round(hr*otRate()*(w===6?OT.cfg.ms:OT.cfg.mw)*100)/100}
+function otSum(y,m){var r={wdD:0,wdH:0,wdA:0,saD:0,saH:0,saA:0},dim=new Date(y,m+1,0).getDate(),d,h,w;
+ for(d=1;d<=dim;d++){h=OT.days[otKey(y,m,d)];if(!(h>0))continue;w=new Date(y,m,d).getDay();if(w===6){r.saD++;r.saH+=h;r.saA+=otAmt(6,h)}else{r.wdD++;r.wdH+=h;r.wdA+=otAmt(w,h)}}
+ r.D=r.wdD+r.saD;r.H=r.wdH+r.saH;r.A=Math.round((r.wdA+r.saA)*100)/100;return r}
+function otMon(i){var p=/^(\S+)\s+(\d{2})$/.exec(String(M[i]||'').trim());if(!p)return null;var mi=THM.indexOf(p[1]);if(mi<0)return null;return{y:2500+(+p[2])-543,m:mi}}
+function otFor(i){if(typeof OT==='undefined'||!OT.ok||OT.demo)return null;if(i in OTC)return OTC[i];var p=otMon(i),v=null;if(p){var S=otSum(p.y,p.m);if(S.D>0)v=S.A}OTC[i]=v;return v}
+function otAny(){for(var i=1;i<12;i++)if(otFor(i)!==null)return true;return false}
+function fb(n){return'฿'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}function otEnter(){if(!ready()&&OT.live){OT.live=false;OT.ok=false}otInit();otRender();if(ready()&&!OT.loading&&!pend)otLoad()}
+function otRender(){var box=document.getElementById('ot');if(!box)return;var y=OT.y,m=OT.m,S=otSum(y,m),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),n=new Date(),i,d,h,C=OT.cfg,R=otRate();
+ document.getElementById('ot-nav').innerHTML='<button class="pen" data-otn="-1" aria-label="เดือนก่อน">◀</button><button class="pen on" data-otn="0">'+TMF[m]+' '+y+'</button><button class="pen" data-otn="1" aria-label="เดือนถัดไป">▶</button>';
+ var kp=function(l,v,dd,c){return'<div class="card kpi" style="--c:'+c+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d">'+dd+'</div></div>'};
+ var pi=-1;for(i=1;i<12;i++){var pm=otMon(i);if(pm&&pm.y===y&&pm.m===m){pi=i;break}}
+ var link=OT.demo?'ข้อมูลตัวอย่าง: ยังไม่ส่งเข้าแผนงบการเงิน (ล้างตัวอย่างแล้วบันทึกจริงจึงจะส่ง)':(pi<0?'แผนงบการเงินยังไม่มีคอลัมน์เดือนนี้':(S.D>0?'ส่งเข้าแผนงบการเงินแล้ว: รายรับ › Overtime Working · '+M[pi]+' = '+fb(S.A):'ยังไม่มีบันทึก OT เดือนนี้ แผนงบการเงินใช้ค่าในชีตตามเดิม'));
+ h=(OT.demo?'<div class="card bdemo"><div><b>ข้อมูลตัวอย่าง</b><br>วันที่ติ๊กไว้เป็นตัวอย่างที่สมมติขึ้น กดล้างแล้วเริ่มบันทึกของจริงได้เลย</div><button class="pen" id="otclear">ล้างข้อมูลตัวอย่าง</button></div>':'')
+ +'<div class="grid kpis">'+kp('เงิน OT เดือน'+TMF[m],fb(S.A),link,'var(--inc)')+kp('วันที่ทำ OT',S.D+' วัน','รวม '+otF(S.H)+' ชม.','var(--sav)')+kp('วันธรรมดา (×'+C.mw+')',S.wdD+' วัน','รวม '+otF(S.wdH)+' ชม. · '+fb(S.wdA),'var(--fix)')+kp('วันเสาร์ (×'+C.ms+')',S.saD+' วัน','รวม '+otF(S.saH)+' ชม. · '+fb(S.saA),'var(--var)')+'</div>'
+ +'<div class="card" style="margin-bottom:14px"><div class="ch"><h2>การตั้งค่าและสูตรคำนวณ</h2></div><div class="fg">'
+ +'<label class="fl">เงินเดือน (บาท/เดือน)<input type="number" min="0" step="100" data-otc="sal" value="'+C.sal+'"></label>'
+ +'<label class="fl">หารด้วย (วัน/เดือน)<input type="number" min="1" step="1" data-otc="dv" value="'+C.dv+'"></label>'
+ +'<label class="fl">ชั่วโมงทำงาน/วัน<input type="number" min="1" step="0.5" data-otc="hd" value="'+C.hd+'"></label>'
+ +'<label class="fl">ตัวคูณ OT วันธรรมดา<input type="number" min="0" step="0.5" data-otc="mw" value="'+C.mw+'"></label>'
+ +'<label class="fl">ตัวคูณ OT วันเสาร์<input type="number" min="0" step="0.5" data-otc="ms" value="'+C.ms+'"></label>'
+ +'<label class="fl">ชม. เริ่มต้น วันธรรมดา<input type="number" min="0" max="24" step="0.5" data-otc="wd" value="'+C.wd+'"></label>'
+ +'<label class="fl">ชม. เริ่มต้น วันเสาร์ (เต็มวัน)<input type="number" min="0" max="24" step="0.5" data-otc="sat" value="'+C.sat+'"></label></div>'
+ +'<div class="otx"><span>รายวัน <b>'+fb(C.sal/C.dv)+'</b></span><span>รายชั่วโมง <b>'+fb(R)+'</b></span><span>วันธรรมดา 1 ชม. <b>'+fb(otAmt(1,1))+'</b> · 2 ชม. <b>'+fb(otAmt(1,2))+'</b></span><span>วันเสาร์ 1 ชม. <b>'+fb(otAmt(6,1))+'</b> · '+otF(C.hd)+' ชม. <b>'+fb(otAmt(6,C.hd))+'</b></span></div>'
+ +'<div class="note">สูตร: เงินเดือน ÷ '+C.dv+' ÷ '+C.hd+' = ค่าแรงต่อชั่วโมง แล้วคูณตัวคูณและจำนวนชั่วโมง · ชม. เริ่มต้นใช้ตอนกดติ๊กวันใหม่ ส่วนวันที่ติ๊กแล้วแก้ชั่วโมงเองได้ในช่องของวันนั้น</div></div>'
+ +'<div class="card"><div class="ch"><h2>ปฏิทิน OT · '+TMF[m]+' '+y+'</h2></div><div class="otg">'+TWD.map(function(t){return'<div class="otw">'+t+'</div>'}).join('');
+ for(i=0;i<first;i++)h+='<div class="otd emp"></div>';
+ for(d=1;d<=dim;d++){var w=new Date(y,m,d).getDay(),k=otKey(y,m,d),v=OT.days[k],on=v>0,today=n.getFullYear()===y&&n.getMonth()===m&&n.getDate()===d;
+  h+='<div class="otd'+(on?' on':'')+(w===6?' sat':'')+(w===0?' off':'')+(today?' td':'')+'"'+(w===0?'':' data-otd="'+k+'" role="button" tabindex="0"')+'><div class="n">'+d+'<small>'+(w===6?'เสาร์':w===0?'หยุด':'')+'</small></div>'
+   +(on?'<input type="number" min="0" max="24" step="0.5" data-oth="'+k+'" value="'+v+'" aria-label="ชั่วโมง OT วันที่ '+d+'"><div class="t">'+fb(otAmt(w,v))+'</div>':(w===0?'':'<div class="t">'+otF(otHrs(w))+' ชม.</div>'))+'</div>'}
+ h+='</div><div class="note">กดที่วันเพื่อติ๊กว่าทำ OT (กดซ้ำเพื่อยกเลิก) · ช่องที่ติ๊กแล้วแสดงชั่วโมง (แก้ได้) และเงินของวันนั้น · เส้นประ = วันเสาร์ · กรอบน้ำเงิน = วันนี้ · '+(OT.live?'เชื่อมกับ Google Sheet แล้ว: บันทึกลงแท็บ “OT” (วันที่ · ชั่วโมง · ประเภทวัน) และค่าตั้งค่าที่คอลัมน์ G:H':'ยังไม่ได้เชื่อมชีต จึงบันทึกในเบราว์เซอร์นี้เท่านั้น')+'</div></div>'
+ +'<div class="card" style="margin-top:14px"><div class="ch"><h2>เงิน OT ย้อนหลัง 6 เดือน</h2></div>';
+ var rows=[],mx=1,q;for(q=5;q>=0;q--){var dd=new Date(y,m-q,1),s=otSum(dd.getFullYear(),dd.getMonth());rows.push({t:THM[dd.getMonth()]+' '+String(dd.getFullYear()+543).slice(-2),A:s.A,H:s.H});if(s.A>mx)mx=s.A}
+ rows.forEach(function(r){h+='<div class="oth"><span>'+r.t+'</span><i style="width:'+Math.round(r.A/mx*100)+'%;min-width:'+(r.A?'4px':'0')+'"></i><b>'+fb(r.A)+'<small>'+otF(r.H)+' ชม.</small></b></div>'});
+ box.innerHTML=h+'</div>'}function otToggle(k){var w=new Date(k+'T00:00:00').getDay();if(w===0)return;if(OT.days[k]>0)delete OT.days[k];else OT.days[k]=otHrs(w);if(OT.live)otApi('otSet',{d:k,h:OT.days[k]||0});otSave();otRender()}
+(function(){var pg=document.getElementById('pg-ot');
+ pg.addEventListener('click',function(e){var t=e.target;if(t.tagName==='INPUT')return;var b=t.closest('button');
+  if(b){if(b.id==='otclear'){OT.days={};OT.demo=false}else if(b.dataset.otn!==undefined){var s=+b.dataset.otn;if(s===0){var n=new Date();OT.y=n.getFullYear();OT.m=n.getMonth()}else{var dt=new Date(OT.y,OT.m+s,1);OT.y=dt.getFullYear();OT.m=dt.getMonth()}otRender();return}else return;otSave();otRender();return}
+  var c=t.closest('[data-otd]');if(c)otToggle(c.dataset.otd)});
+ pg.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.otd){e.preventDefault();otToggle(e.target.dataset.otd)}});
+ pg.addEventListener('change',function(e){var t=e.target,v=parseFloat(t.value);
+  if(t.dataset.oth){var dk=t.dataset.oth;if(v>0)OT.days[dk]=Math.min(24,v);else delete OT.days[dk];if(OT.live)otApi('otSet',{d:dk,h:OT.days[dk]||0})}
+  else if(t.dataset.otc){var ck=t.dataset.otc,mn=(ck==='dv'||ck==='hd')?1:0;if(v>=mn){OT.cfg[ck]=(ck==='wd'||ck==='sat')?Math.min(24,v):v;if(OT.live)otApi('otCfg',{cfg:OT.cfg})}}
+  else return;otSave();otRender()})})();
+
+otInit();
 norm();load();autoCur();draw();initSheet();
 </script>
 </body>
