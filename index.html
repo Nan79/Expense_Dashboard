@@ -721,7 +721,8 @@ var OT={y:0,m:0,cfg:{wd:2,sat:8,sal:61000,dv:30,hd:8,mw:1.5,ms:1},days:{},demo:f
 function otKey(y,m,d){return y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2)}
 function otF(h){return String(Math.round(h*10)/10)}
 function otHrs(w){return w===6?OT.cfg.sat:OT.cfg.wd}
-function otInit(){if(OT.ok)return;OT.ok=true;var n=new Date(),o=null;OT.y=n.getFullYear();OT.m=n.getMonth();
+function otPM(n){var d=n.getDate()>=21?new Date(n.getFullYear(),n.getMonth()+1,1):n;return{y:d.getFullYear(),m:d.getMonth()}}
+function otInit(){if(OT.ok)return;OT.ok=true;var n=new Date(),o=null,pm=otPM(n);OT.y=pm.y;OT.m=pm.m;
  try{o=JSON.parse(localStorage.getItem('fin-ot')||'null')}catch(e){}
  if(o&&o.days){if(o.cfg)OT.cfg=Object.assign({},OT.cfg,o.cfg);OT.days=o.days;OT.demo=!!o.demo;return}
  var k,y,m,d,w,dim,t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
@@ -738,14 +739,14 @@ function otLoad(){OT.loading=true;
  .catch(function(e){OT.loading=false;handleErr(e)})}
 function otRate(){var c=OT.cfg;return c.sal/c.dv/c.hd}
 function otAmt(w,hr){return Math.round(hr*otRate()*(w===6?OT.cfg.ms:OT.cfg.mw)*100)/100}
-function otSum(y,m){var r={wdD:0,wdH:0,wdA:0,saD:0,saH:0,saA:0},dim=new Date(y,m+1,0).getDate(),d,h,w;
- for(d=1;d<=dim;d++){h=OT.days[otKey(y,m,d)];if(!(h>0))continue;w=new Date(y,m,d).getDay();if(w===6){r.saD++;r.saH+=h;r.saA+=otAmt(6,h)}else{r.wdD++;r.wdH+=h;r.wdA+=otAmt(w,h)}}
+function otSum(y,m){var r={wdD:0,wdH:0,wdA:0,saD:0,saH:0,saA:0},dt=new Date(y,m-1,21),en=new Date(y,m,20),h,w; /* รอบคำนวณ: 21 เดือนก่อน – 20 เดือนนี้ นับเป็นยอดของเดือน m */
+ for(;dt<=en;dt.setDate(dt.getDate()+1)){h=OT.days[otKey(dt.getFullYear(),dt.getMonth(),dt.getDate())];if(!(h>0))continue;w=dt.getDay();if(w===6){r.saD++;r.saH+=h;r.saA+=otAmt(6,h)}else{r.wdD++;r.wdH+=h;r.wdA+=otAmt(w,h)}}
  r.D=r.wdD+r.saD;r.H=r.wdH+r.saH;r.A=Math.round((r.wdA+r.saA)*100)/100;return r}
 function otMon(i){var p=/^(\S+)\s+(\d{2})$/.exec(String(M[i]||'').trim());if(!p)return null;var mi=THM.indexOf(p[1]);if(mi<0)return null;return{y:2500+(+p[2])-543,m:mi}}
 function otFor(i){if(typeof OT==='undefined'||!OT.ok||OT.demo)return null;if(i in OTC)return OTC[i];var p=otMon(i),v=null;if(p){var S=otSum(p.y,p.m);if(S.D>0)v=S.A}OTC[i]=v;return v}
 function otAny(){for(var i=1;i<12;i++)if(otFor(i)!==null)return true;return false}
 function fb(n){return'฿'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}function otEnter(){if(!ready()&&OT.live){OT.live=false;OT.ok=false}otInit();otRender();if(ready()&&!OT.loading&&!pend)otLoad()}
-function otRender(){var box=document.getElementById('ot');if(!box)return;var y=OT.y,m=OT.m,S=otSum(y,m),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),n=new Date(),i,d,h,C=OT.cfg,R=otRate();
+function otRender(){var box=document.getElementById('ot');if(!box)return;var y=OT.y,m=OT.m,S=otSum(y,m),first=new Date(y,m-1,21).getDay(),n=new Date(),i,d,h,C=OT.cfg,R=otRate();
  document.getElementById('ot-nav').innerHTML='<button class="pen" data-otn="-1" aria-label="เดือนก่อน">◀</button><button class="pen on" data-otn="0">'+TMF[m]+' '+y+'</button><button class="pen" data-otn="1" aria-label="เดือนถัดไป">▶</button>';
  var kp=function(l,v,dd,c){return'<div class="card kpi" style="--c:'+c+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d">'+dd+'</div></div>'};
  var pi=-1;for(i=1;i<12;i++){var pm=otMon(i);if(pm&&pm.y===y&&pm.m===m){pi=i;break}}
@@ -761,11 +762,12 @@ function otRender(){var box=document.getElementById('ot');if(!box)return;var y=O
  +'<label class="fl">ชม. เริ่มต้น วันธรรมดา<input type="number" min="0" max="24" step="0.5" data-otc="wd" value="'+C.wd+'"></label>'
  +'<label class="fl">ชม. เริ่มต้น วันเสาร์ (เต็มวัน)<input type="number" min="0" max="24" step="0.5" data-otc="sat" value="'+C.sat+'"></label></div>'
  +'<div class="otx"><span>รายวัน <b>'+fb(C.sal/C.dv)+'</b></span><span>รายชั่วโมง <b>'+fb(R)+'</b></span><span>วันธรรมดา 1 ชม. <b>'+fb(otAmt(1,1))+'</b> · 2 ชม. <b>'+fb(otAmt(1,2))+'</b></span><span>วันเสาร์ 1 ชม. <b>'+fb(otAmt(6,1))+'</b> · '+otF(C.hd)+' ชม. <b>'+fb(otAmt(6,C.hd))+'</b></span></div>'
- +'<div class="note">สูตร: เงินเดือน ÷ '+C.dv+' ÷ '+C.hd+' = ค่าแรงต่อชั่วโมง แล้วคูณตัวคูณและจำนวนชั่วโมง · ชม. เริ่มต้นใช้ตอนกดติ๊กวันใหม่ ส่วนวันที่ติ๊กแล้วแก้ชั่วโมงเองได้ในช่องของวันนั้น</div></div>'
- +'<div class="card"><div class="ch"><h2>ปฏิทิน OT · '+TMF[m]+' '+y+'</h2></div><div class="otg">'+TWD.map(function(t){return'<div class="otw">'+t+'</div>'}).join('');
+ +'<div class="note">รอบคำนวณ: วันที่ 21 ของเดือนก่อน ถึงวันที่ 20 ของเดือนนี้ นับเป็นยอดของเดือนที่รอบสิ้นสุด (เช่น 21 ส.ค. – 20 ก.ย. = ยอดเดือน ก.ย.) · สูตร: เงินเดือน ÷ '+C.dv+' ÷ '+C.hd+' = ค่าแรงต่อชั่วโมง แล้วคูณตัวคูณและจำนวนชั่วโมง · ชม. เริ่มต้นใช้ตอนกดติ๊กวันใหม่ ส่วนวันที่ติ๊กแล้วแก้ชั่วโมงเองได้ในช่องของวันนั้น</div></div>'
+ +'<div class="card"><div class="ch"><h2>ปฏิทิน OT · รอบเดือน'+TMF[m]+' '+y+'</h2><small>21 '+THM[(m+11)%12]+' – 20 '+THM[m]+'</small></div><div class="otg">'+TWD.map(function(t){return'<div class="otw">'+t+'</div>'}).join('');
  for(i=0;i<first;i++)h+='<div class="otd emp"></div>';
- for(d=1;d<=dim;d++){var w=new Date(y,m,d).getDay(),k=otKey(y,m,d),v=OT.days[k],on=v>0,today=n.getFullYear()===y&&n.getMonth()===m&&n.getDate()===d;
-  h+='<div class="otd'+(on?' on':'')+(w===6?' sat':'')+(w===0?' off':'')+(today?' td':'')+'"'+(w===0?'':' data-otd="'+k+'" role="button" tabindex="0"')+'><div class="n">'+d+'<small>'+(w===6?'เสาร์':w===0?'หยุด':'')+'</small></div>'
+ var cd=new Date(y,m-1,21),ce=new Date(y,m,20);
+ for(;cd<=ce;cd.setDate(cd.getDate()+1)){var d=cd.getDate(),w=cd.getDay(),k=otKey(cd.getFullYear(),cd.getMonth(),d),v=OT.days[k],on=v>0,today=n.getFullYear()===cd.getFullYear()&&n.getMonth()===cd.getMonth()&&n.getDate()===d;
+  h+='<div class="otd'+(on?' on':'')+(w===6?' sat':'')+(w===0?' off':'')+(today?' td':'')+'"'+(w===0?'':' data-otd="'+k+'" role="button" tabindex="0"')+'><div class="n">'+d+(d===21||d===1?' '+THM[cd.getMonth()]:'')+'<small>'+(w===6?'เสาร์':w===0?'หยุด':'')+'</small></div>'
    +(on?'<input type="number" min="0" max="24" step="0.5" data-oth="'+k+'" value="'+v+'" aria-label="ชั่วโมง OT วันที่ '+d+'"><div class="t">'+fb(otAmt(w,v))+'</div>':(w===0?'':'<div class="t">'+otF(otHrs(w))+' ชม.</div>'))+'</div>'}
  h+='</div><div class="note">กดที่วันเพื่อติ๊กว่าทำ OT (กดซ้ำเพื่อยกเลิก) · ช่องที่ติ๊กแล้วแสดงชั่วโมง (แก้ได้) และเงินของวันนั้น · เส้นประ = วันเสาร์ · กรอบน้ำเงิน = วันนี้ · '+(OT.live?'เชื่อมกับ Google Sheet แล้ว: บันทึกลงแท็บ “OT” (วันที่ · ชั่วโมง · ประเภทวัน) และค่าตั้งค่าที่คอลัมน์ G:H':'ยังไม่ได้เชื่อมชีต จึงบันทึกในเบราว์เซอร์นี้เท่านั้น')+'</div></div>'
  +'<div class="card" style="margin-top:14px"><div class="ch"><h2>เงิน OT ย้อนหลัง 6 เดือน</h2></div>';
@@ -774,7 +776,7 @@ function otRender(){var box=document.getElementById('ot');if(!box)return;var y=O
  box.innerHTML=h+'</div>'}function otToggle(k){var w=new Date(k+'T00:00:00').getDay();if(w===0)return;if(OT.days[k]>0)delete OT.days[k];else OT.days[k]=otHrs(w);if(OT.live)otApi('otSet',{d:k,h:OT.days[k]||0});otSave();otRender()}
 (function(){var pg=document.getElementById('pg-ot');
  pg.addEventListener('click',function(e){var t=e.target;if(t.tagName==='INPUT')return;var b=t.closest('button');
-  if(b){if(b.id==='otclear'){OT.days={};OT.demo=false}else if(b.dataset.otn!==undefined){var s=+b.dataset.otn;if(s===0){var n=new Date();OT.y=n.getFullYear();OT.m=n.getMonth()}else{var dt=new Date(OT.y,OT.m+s,1);OT.y=dt.getFullYear();OT.m=dt.getMonth()}otRender();return}else return;otSave();otRender();return}
+  if(b){if(b.id==='otclear'){OT.days={};OT.demo=false}else if(b.dataset.otn!==undefined){var s=+b.dataset.otn;if(s===0){var pm=otPM(new Date());OT.y=pm.y;OT.m=pm.m}else{var dt=new Date(OT.y,OT.m+s,1);OT.y=dt.getFullYear();OT.m=dt.getMonth()}otRender();return}else return;otSave();otRender();return}
   var c=t.closest('[data-otd]');if(c)otToggle(c.dataset.otd)});
  pg.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.otd){e.preventDefault();otToggle(e.target.dataset.otd)}});
  pg.addEventListener('change',function(e){var t=e.target,v=parseFloat(t.value);
