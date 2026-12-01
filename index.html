@@ -162,6 +162,8 @@ thead th:nth-child(2),tbody td:nth-child(2){border-right:2px solid var(--muted)}
 .bg{display:flex;gap:3px}.bg i{width:9px;height:9px;border-radius:3px;background:var(--head);border:1px solid var(--line)}.bg i.on{background:var(--good);border-color:var(--good)}.bg i.fu{opacity:.45}
 @media(max-width:640px){.bli{grid-template-columns:auto minmax(0,1fr) auto}.bli .bg{display:none}}
 .bdemo{margin-bottom:14px;border-color:var(--fix);display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bdemo div{flex:1;min-width:220px;font-size:.84rem}
+.pdt{cursor:pointer}.pdt:hover{background:color-mix(in srgb,var(--good) 10%,transparent)}
+td.pdg,td.pdg.hl{background:color-mix(in srgb,var(--good) 20%,var(--card));color:var(--good);font-weight:700}
 .otn{color:var(--sav);font-size:.7rem;font-weight:400}
 .otg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.otw{font-size:.74rem;color:var(--muted);text-align:center;font-weight:600;padding:2px 0}
 .otd{border:1px solid var(--line);border-radius:10px;padding:6px;min-height:84px;display:flex;flex-direction:column;gap:4px;background:var(--card);cursor:pointer;user-select:none}
@@ -263,7 +265,16 @@ var G=[
 {k:'var',n:'รายจ่ายผันแปร',r:[['ภาษี',2000,,182.28],['บัตรเครดิต','h'],['First Choice',,3908.22,161,'i'],['KTC',,,,'i'],['First Choice ค่าเน็ตโทรศัพท์',1200,987.26,987.26],['KTC ค่าเดินทาง (น้ำมัน + ทางด่วน)',3500,3000,3000],['ค่าอาหาร',7000,7000,10843],['First Choice ค่าใช้จ่ายเมื่อกลับบ้าน (ตั๋วเครื่องบิน)',8000,5929.01,7519.26],['ค่าอื่นๆ',,8000]]}
 ];
 var CL={inc:'--inc',sav:'--sav',fix:'--fix',var:'--var',rem:'--rem'};
-function isOtRow(r){return String(r[0]).trim().toLowerCase()==='overtime working'}
+/* ----- ทำเครื่องหมาย "จ่ายแล้ว" ทีละช่องตัวเลข (เฉพาะเงินออม/รายจ่าย) เก็บตามชื่อรายการ+เดือน ----- */
+var PD={};try{PD=JSON.parse(localStorage.getItem('fin-paid')||'{}')||{}}catch(e){PD={}}
+var PL=false,PLOAD=false;
+function pdSave(){if(PL)return;try{localStorage.setItem('fin-paid',JSON.stringify(PD))}catch(e){}}
+/* ----- เชื่อมชีตจริง: แท็บ "จ่ายแล้ว" (หมวด · ชื่อรายการ · เดือน) ----- */
+function pdApi(g,r,i,on){var body={g:g.k,n:String(r[0]).trim(),m:M[i],on:on};return enq(function(){return api('paidSet',body).catch(function(e){PLOAD=false;throw e})}).then(function(){if(!PLOAD)pdLoad()})}
+function pdLoad(){if(PLOAD)return;PLOAD=true;return api('paidRead').then(function(r){PD={};(r.items||[]).forEach(function(x){PD[x.g+'|'+x.n+'|'+x.m]=1});PL=true;draw()}).catch(function(e){PLOAD=false;handleErr(e)})}
+function pdKey(g,r,i){return g.k+'|'+String(r[0]).trim()+'|'+M[i]}
+function pcells(g,gi,r){var ri=G[gi].r.indexOf(r),can=g.k!=='inc';return M.map(function(_,i){var v=val(r,i),pt=can&&i>0&&v!==null,on=pt&&!!PD[pdKey(g,r,i)];
+ return'<td class="'+(i===cur?'hl ':'')+(v===null||v===undefined?'na':(v<0?'neg':''))+(pt?' pdt':'')+(on?' pdg':'')+'"'+(pt?' data-pd="'+gi+'|'+ri+'|'+i+'" title="'+(on?'จ่ายแล้ว (กดอีกครั้งเพื่อยกเลิก)':'กดเพื่อทำเครื่องหมายว่าจ่ายแล้ว')+'"':'')+'>'+f(v)+'</td>'}).join('')}function isOtRow(r){return String(r[0]).trim().toLowerCase()==='overtime working'}
 function val(r,i){if(i>0&&isOtRow(r)){var o=otFor(i);if(o!==null)return o}return typeof r[i+1]==='number'?r[i+1]:null}
 function tot(g,i){var s=0,any=false;g.r.forEach(function(r){var v=val(r,i);if(v!==null){s+=v;any=true}});return any?s:null}
 function T(i){var a=G.map(function(g){return tot(g,i)});if(a[0]===null)return null;return{inc:a[0],sav:a[1]||0,fix:a[2]||0,var:a[3]||0,rem:a[0]-(a[1]||0)-(a[2]||0)-(a[3]||0)}}
@@ -308,7 +319,7 @@ function drawOv(){
  function chip(k,a,b){var d=a-b;if(isP)return'<span class="chip">ตัวเลขตามแผน</span>';if(Math.abs(d)<.5)return'<span class="chip">ตรงตามแผน</span>';return'<span class="chip '+(goodK(k,d)?'up':'dn')+'" title="ผลต่างจากแผน">'+(d>0?'▲ ':'▼ ')+f0(Math.abs(d))+(b?' ('+Math.round(Math.abs(d)/Math.abs(b)*100)+'%)':'')+'</span>'}
  var h='<div class="og k5">'+KK.map(function(k){var sub=k==='inc'?(WD[cur]?'Working Day '+WD[cur]+' วัน':'&nbsp;'):(t.inc?(t[k]/t.inc*100).toFixed(1)+'% ของรายรับ':'&nbsp;');
   return'<div class="kc" style="--c:var('+CL[k]+')"><div class="l">'+KN[k]+'</div><div class="v'+(t[k]<0?' neg':'')+'">฿'+f0(t[k])+'</div>'+'<div class="cr">'+chip(k,t[k],P[k])+'</div><div class="r">'+sub+'</div>'+spark(mo.map(function(i){return T(i)[k]}),'var('+CL[k]+')')+'</div>'}).join('')+'</div>';
- var lg1='<div class="lg"><span style="--c:var(--inc)"><i></i>รายรับ</span><span style="--c:var(--var)"><i></i>รายจ่าย (คงที่ + ผันแปร)</span><span style="--c:var(--sav)"><i></i>เงินออม</span><span style="--c:var(--muted)"><i class="ds"></i>เส้นประ = ตัวเลขแผน</span></div>';
+  var lg1='<div class="lg"><span style="--c:var(--inc)"><i></i>รายรับ</span><span style="--c:var(--var)"><i></i>รายจ่าย (คงที่ + ผันแปร)</span><span style="--c:var(--sav)"><i></i>เงินออม</span><span style="--c:var(--muted)"><i class="ds"></i>เส้นประ = ตัวเลขแผน</span></div>';
  h+='<div class="og c21"><div class="card"><div class="ch"><h2>รายรับ รายจ่าย และเงินออม เทียบแผน</h2><small>ทุกเดือนที่มีข้อมูล</small></div>'+colChart(nm,[{c:'var(--inc)',v:mo.map(function(i){return T(i).inc})},{c:'var(--var)',v:mo.map(function(i){return T(i).fix+T(i).var})},{c:'var(--sav)',v:mo.map(function(i){return T(i).sav})}],[{v:P.inc,c:'var(--inc)'},{v:P.fix+P.var,c:'var(--var)'},{v:P.sav,c:'var(--sav)'}],250)+lg1+'</div>'
  +'<div class="card"><div class="ch"><h2>เงินคงเหลือรายเดือน</h2><small>ทุกเดือนที่มีข้อมูล</small></div>'+colChart(nm,[{c:'var(--rem)',v:mo.map(function(i){return T(i).rem}),cf:function(v){return v<0?'var(--bad)':'var(--rem)'}}],[],250)+'</div></div>';
  var cats=['แผน'].concat(nm),rows=[P].concat(mo.map(function(i){return T(i)}));
@@ -352,7 +363,7 @@ function table(){
   g.r.forEach(function(r){
    if(r.x||(editMode&&!r.h)){h+=xrow(r,gi);return}
    if(r.h){h+='<tr class="h"><td>'+r[0]+'</td>'+M.map(function(_,i){return'<td'+(i===cur?' class="hl"':'')+'></td>'}).join('')+'</tr>';return}
-   h+='<tr class="'+(r.ind?'i':'')+'"><td>'+r[0]+(isOtRow(r)&&otAny()?' <small class="otn" title="เดือนที่มีบันทึกจริงใน OT Tracking ใช้ยอดจากแท็บ OT Tracking แทนค่าในชีต">· จาก OT Tracking</small>':'')+(delMode[gi]?delBtn(gi,G[gi].r.indexOf(r)):'')+'</td>'+cells(function(i){return val(r,i)})+'</tr>'});
+   h+='<tr class="'+(r.ind?'i':'')+'"><td>'+r[0]+(isOtRow(r)&&otAny()?' <small class="otn" title="เดือนที่มีบันทึกจริงใน OT Tracking ใช้ยอดจากแท็บ OT Tracking แทนค่าในชีต">· จาก OT Tracking</small>':'')+(delMode[gi]?delBtn(gi,G[gi].r.indexOf(r)):'')+'</td>'+pcells(g,gi,r)+'</tr>'});
   h+='<tr class="sub"><td>รวม'+g.n+'</td>'+cells(function(i){return tot(g,i)})+'</tr>'});
  h+='<tr class="tot"><td>เงินคงเหลือ</td>'+cells(function(i){var t=T(i);return t?t.rem:null})+'</tr></tbody>';
  document.getElementById('tbl').innerHTML=h;
@@ -424,7 +435,7 @@ function handleErr(e){var c=e&&e.code,m=(e&&e.message)||'';
  setSync('err',(t||'เกิดข้อผิดพลาด ('+(c||'unknown')+')')+(SHEET?'':' · แสดงข้อมูลสำรองในเบราว์เซอร์'))}
 function pull(quiet,keep){if(!ready())return Promise.resolve();if(!quiet)setSync('busy','กำลังดึงข้อมูลจาก Google Sheet…');
  return api('read').then(function(res){if(!Array.isArray(res.values))throw{code:'bad_shape',message:'อ่านข้อมูลจากชีตไม่ได้'};
-  var o=parse(res.values);G=o.g;WD=o.wd;SHEET=true;if(!PULLED){PSIG=null;PULLED=true}autoCur();draw();if(!pend)instPull();if(!pend&&typeof otLoad==='function'&&!OT.loading)otLoad();if(!keep)setSync('ok','เชื่อมต่อ Google Sheet แล้ว · อัปเดตล่าสุด '+hhmm());return true}).catch(function(e){handleErr(e);return false})}
+  var o=parse(res.values);G=o.g;WD=o.wd;SHEET=true;if(!PULLED){PSIG=null;PULLED=true}autoCur();draw();if(!pend)instPull();if(!pend&&typeof otLoad==='function'&&!OT.loading)otLoad();if(!pend&&typeof pdLoad==='function')pdLoad();if(!keep)setSync('ok','เชื่อมต่อ Google Sheet แล้ว · อัปเดตล่าสุด '+hhmm());return true}).catch(function(e){handleErr(e);return false})}
 function enq(fn,after){pend++;setSync('busy','กำลังบันทึกลง Google Sheet…');
  Q=Q.then(fn).then(function(){pend--;return after?after():null}).then(function(){if(!pend)setSync('ok','บันทึกลง Google Sheet แล้ว · '+hhmm())},function(e){pend--;handleErr(e);return pull(true,true)});return Q}
 function sheetSet(a1,val){enq(function(){return api('setCell',{a1:a1,value:val})})}
@@ -784,6 +795,7 @@ function otRender(){var box=document.getElementById('ot');if(!box)return;var y=O
   else if(t.dataset.otc){var ck=t.dataset.otc,mn=(ck==='dv'||ck==='hd')?1:0;if(v>=mn){OT.cfg[ck]=(ck==='wd'||ck==='sat')?Math.min(24,v):v;if(OT.live)otApi('otCfg',{cfg:OT.cfg})}}
   else return;otSave();otRender()})})();
 
+document.getElementById('tbl').addEventListener('click',function(e){var b=e.target.closest('[data-pd]');if(!b)return;var p=b.dataset.pd.split('|'),g=G[+p[0]],r=g&&g.r[+p[1]];if(!r)return;var k=pdKey(g,r,+p[2]);if(PD[k])delete PD[k];else PD[k]=1;pdSave();if(PL)pdApi(g,r,+p[2],!!PD[k]);draw()});
 otInit();
 norm();load();autoCur();draw();initSheet();
 </script>
